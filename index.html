@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>B-Pay — Paiement en 3 fois pour l'Afrique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg: #07090F;
+    --bg2: #0D1017;
+    --bg3: #131720;
+    --card: #111520;
+    --border: rgba(255,255,255,0.06);
+    --lime: #C4FF4E;
+    --lime-dim: #9FD43A;
+    --cyan: #4EFFD4;
+    --text: #F0F2F8;
+    --muted: rgba(240,242,248,0.45);
+    --font-h: 'Space Grotesk', sans-serif;
+    --font-b: 'DM Sans', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-b);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--lime); color: #000; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--lime); border-radius: 4px; }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+  @keyframes pulse-lime {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(196,255,78,0.4); }
+    50%       { box-shadow: 0 0 0 12px rgba(196,255,78,0); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0px); }
+    50% { transform: translateY(-12px); }
+  }
+  @keyframes glow-pulse {
+    0%,100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+  @keyframes count-up {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .fade-up { animation: fadeUp 0.7s ease forwards; }
+  .fade-up-2 { animation: fadeUp 0.7s 0.15s ease both; }
+  .fade-up-3 { animation: fadeUp 0.7s 0.3s ease both; }
+  .fade-up-4 { animation: fadeUp 0.7s 0.45s ease both; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px;
+    height: 68px;
+    background: rgba(7,9,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+  .nav-logo {
+    font-family: var(--font-h);
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .nav-logo span { color: var(--lime); }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    font-size: 14px; font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    display: flex; gap: 12px; align-items: center;
+  }
+  .btn-ghost {
+    padding: 9px 20px; border-radius: 8px;
+    border: 1px solid var(--border);
+    color: var(--text); background: transparent;
+    font-family: var(--font-b); font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.04); }
+  .btn-lime {
+    padding: 9px 20px; border-radius: 8px;
+    background: var(--lime);
+    color: #000; border: none;
+    font-family: var(--font-b); font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-lime:hover { background: #d4ff60; transform: translateY(-1px); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 120px 40px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-glow {
+    position: absolute;
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(196,255,78,0.1) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -55%);
+    pointer-events: none;
+    animation: glow-pulse 4s ease-in-out infinite;
+  }
+  .hero-glow-2 {
+    position: absolute;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(78,255,212,0.06) 0%, transparent 70%);
+    bottom: 5%; right: -10%;
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border-radius: 100px;
+    border: 1px solid rgba(196,255,78,0.3);
+    background: rgba(196,255,78,0.06);
+    font-size: 12px; font-weight: 500;
+    color: var(--lime);
+    margin-bottom: 28px;
+    letter-spacing: 0.03em;
+  }
+  .hero-badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--lime);
+    animation: pulse-lime 2s ease-in-out infinite;
+  }
+  .hero h1 {
+    font-family: var(--font-h);
+    font-size: clamp(44px, 6vw, 88px);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -2px;
+    margin-bottom: 24px;
+    max-width: 900px;
+  }
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--lime) 0%, var(--cyan) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 500px;
+    margin-bottom: 40px;
+    line-height: 1.7;
+  }
+  .hero-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .btn-lime-lg {
+    padding: 15px 32px; border-radius: 12px;
+    background: var(--lime); color: #000;
+    border: none; font-family: var(--font-b);
+    font-size: 16px; font-weight: 700;
+    cursor: pointer; transition: all 0.25s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-lime-lg:hover { background: #d4ff60; transform: translateY(-2px); box-shadow: 0 16px 40px rgba(196,255,78,0.25); }
+  .btn-outline-lg {
+    padding: 15px 32px; border-radius: 12px;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--text);
+    font-family: var(--font-b); font-size: 16px; font-weight: 500;
+    cursor: pointer; transition: all 0.25s;
+  }
+  .btn-outline-lg:hover { border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.04); }
+
+  /* STATS */
+  .stats-bar {
+    display: flex; align-items: center; justify-content: center;
+    flex-wrap: wrap; gap: 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    padding: 0;
+    overflow: hidden;
+  }
+  .stat-item {
+    flex: 1; min-width: 160px;
+    padding: 36px 40px;
+    border-right: 1px solid var(--border);
+    text-align: center;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-value {
+    font-family: var(--font-h);
+    font-size: 42px; font-weight: 700;
+    letter-spacing: -1.5px;
+    color: var(--lime);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-label { font-size: 13px; color: var(--muted); font-weight: 400; }
+
+  /* SECTION COMMONS */
+  section { padding: 100px 40px; }
+  .section-tag {
+    display: inline-block;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--lime); margin-bottom: 16px;
+  }
+  .section-h2 {
+    font-family: var(--font-h);
+    font-size: clamp(32px, 4vw, 56px);
+    font-weight: 700; letter-spacing: -1.5px;
+    line-height: 1.1; margin-bottom: 20px;
+  }
+  .section-sub {
+    font-size: 17px; color: var(--muted);
+    max-width: 520px; line-height: 1.7;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  /* HOW IT WORKS */
+  .how-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 64px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .how-card {
+    background: var(--card);
+    padding: 48px 40px;
+    position: relative;
+    transition: background 0.3s;
+  }
+  .how-card:hover { background: #161C2A; }
+  .how-num {
+    font-family: var(--font-h);
+    font-size: 80px; font-weight: 700;
+    color: rgba(196,255,78,0.08);
+    line-height: 1;
+    margin-bottom: 24px;
+    letter-spacing: -3px;
+    transition: color 0.3s;
+  }
+  .how-card:hover .how-num { color: rgba(196,255,78,0.14); }
+  .how-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: rgba(196,255,78,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 20px;
+    border: 1px solid rgba(196,255,78,0.15);
+  }
+  .how-card h3 {
+    font-family: var(--font-h);
+    font-size: 20px; font-weight: 600;
+    margin-bottom: 12px; letter-spacing: -0.3px;
+  }
+  .how-card p { font-size: 15px; color: var(--muted); line-height: 1.65; }
+
+  /* FEATURES */
+  .features-section { background: var(--bg2); }
+  .features-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    margin-top: 64px;
+  }
+  .feature-col-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 600;
+    color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.1em; margin-bottom: 24px;
+  }
+  .feature-col-label span {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+  .feature-list { display: flex; flex-direction: column; gap: 16px; }
+  .feature-item {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 20px 22px; border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    transition: all 0.25s;
+    cursor: default;
+  }
+  .feature-item:hover {
+    border-color: rgba(196,255,78,0.2);
+    background: #131820;
+    transform: translateX(4px);
+  }
+  .feature-item-icon {
+    width: 40px; height: 40px; min-width: 40px; border-radius: 10px;
+    background: rgba(196,255,78,0.08);
+    border: 1px solid rgba(196,255,78,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .feature-item h4 {
+    font-family: var(--font-h);
+    font-size: 15px; font-weight: 600;
+    margin-bottom: 4px; letter-spacing: -0.2px;
+  }
+  .feature-item p { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+  /* DEMO APP */
+  .demo-section { background: var(--bg); }
+  .demo-header { text-align: center; margin-bottom: 56px; }
+  .demo-toggle {
+    display: inline-flex; gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 32px;
+    background: var(--bg2);
+  }
+  .toggle-btn {
+    padding: 11px 28px;
+    background: transparent;
+    border: none; color: var(--muted);
+    font-family: var(--font-b); font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .toggle-btn.active {
+    background: var(--lime); color: #000; font-weight: 700;
+  }
+  .phone-frame {
+    width: 360px; margin: 0 auto;
+    background: var(--bg3);
+    border-radius: 36px;
+    border: 1.5px solid rgba(255,255,255,0.08);
+    overflow: hidden;
+    box-shadow:
+      0 0 0 6px rgba(255,255,255,0.03),
+      0 40px 80px rgba(0,0,0,0.6),
+      0 0 60px rgba(196,255,78,0.06);
+    animation: float 6s ease-in-out infinite;
+  }
+  .phone-status {
+    background: var(--bg3);
+    padding: 14px 20px 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .phone-status-time { font-size: 14px; font-weight: 600; }
+  .phone-status-icons { font-size: 13px; display: flex; gap: 4px; }
+  .phone-topbar {
+    background: var(--bg3);
+    padding: 10px 20px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .phone-topbar-title {
+    font-family: var(--font-h);
+    font-weight: 700; font-size: 18px; letter-spacing: -0.5px;
+  }
+  .phone-topbar-title span { color: var(--lime); }
+  .phone-body { padding: 0; overflow-y: auto; max-height: 580px; }
+  .phone-body::-webkit-scrollbar { width: 0; }
+  .phone-hero-card {
+    margin: 16px; border-radius: 20px;
+    background: linear-gradient(135deg, rgba(196,255,78,0.12) 0%, rgba(78,255,212,0.06) 100%);
+    border: 1px solid rgba(196,255,78,0.15);
+    padding: 24px;
+  }
+  .phone-hero-label { font-size: 11px; color: var(--lime); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .phone-hero-amount {
+    font-family: var(--font-h);
+    font-size: 36px; font-weight: 700;
+    letter-spacing: -1px; margin-bottom: 4px;
+  }
+  .phone-hero-sub { font-size: 12px; color: var(--muted); }
+  .phone-section-title {
+    font-family: var(--font-h);
+    font-size: 13px; font-weight: 600;
+    color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 16px 16px 8px;
+  }
+  .phone-txn-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s; cursor: pointer;
+  }
+  .phone-txn-item:hover { background: rgba(255,255,255,0.02); }
+  .phone-txn-avatar {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: var(--card);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .phone-txn-name { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+  .phone-txn-date { font-size: 11px; color: var(--muted); }
+  .phone-txn-right { margin-left: auto; text-align: right; }
+  .phone-txn-amount { font-size: 14px; font-weight: 600; font-family: var(--font-h); }
+  .phone-txn-status { font-size: 11px; margin-top: 2px; border-radius: 4px; display: inline-block; padding: 1px 6px; }
+  .status-paid { background: rgba(196,255,78,0.1); color: var(--lime); }
+  .status-progress { background: rgba(78,255,212,0.1); color: var(--cyan); }
+  .status-late { background: rgba(255,90,90,0.1); color: #FF7070; }
+  .phone-quick-btns {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; padding: 8px 16px 16px;
+  }
+  .phone-quick-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex; flex-direction: column; gap: 6px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .phone-quick-btn:hover { border-color: rgba(196,255,78,0.2); background: #161C2A; }
+  .phone-quick-icon { font-size: 20px; }
+  .phone-quick-label { font-size: 12px; font-weight: 600; }
+  .phone-quick-sub { font-size: 11px; color: var(--muted); }
+  .phone-nav-bar {
+    display: flex; justify-content: space-around;
+    padding: 12px 8px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--bg3);
+  }
+  .phone-nav-item {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 3px; cursor: pointer; padding: 4px 12px; border-radius: 10px;
+    transition: all 0.2s;
+  }
+  .phone-nav-item.active { background: rgba(196,255,78,0.08); }
+  .phone-nav-icon { font-size: 20px; }
+  .phone-nav-label { font-size: 10px; color: var(--muted); font-weight: 500; }
+  .phone-nav-item.active .phone-nav-label { color: var(--lime); }
+
+  /* MERCHANT DASHBOARD */
+  .dash-wrap { display: flex; gap: 32px; margin-top: 0; }
+  .dash-sidebar {
+    width: 220px; min-width: 220px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .dash-sidebar-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 20px; font-size: 14px; font-weight: 500;
+    color: var(--muted); cursor: pointer; transition: all 0.2s;
+    border-left: 2px solid transparent;
+  }
+  .dash-sidebar-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .dash-sidebar-item.active { color: var(--lime); border-left-color: var(--lime); background: rgba(196,255,78,0.04); }
+  .dash-main { flex: 1; padding: 24px; overflow: hidden; }
+  .dash-kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 24px; }
+  .dash-kpi {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px;
+  }
+  .dash-kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .dash-kpi-value {
+    font-family: var(--font-h); font-size: 26px; font-weight: 700;
+    letter-spacing: -0.8px; margin-bottom: 6px;
+  }
+  .dash-kpi-delta { font-size: 12px; color: var(--lime); }
+  .dash-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden; margin-bottom: 16px;
+  }
+  .dash-card-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .dash-card-title { font-family: var(--font-h); font-size: 15px; font-weight: 600; }
+  .dash-table { width: 100%; border-collapse: collapse; }
+  .dash-table th {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted);
+    padding: 12px 22px; text-align: left;
+    background: rgba(255,255,255,0.02);
+  }
+  .dash-table td { padding: 14px 22px; font-size: 14px; border-top: 1px solid var(--border); }
+  .dash-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 6px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge-green { background: rgba(196,255,78,0.1); color: var(--lime); }
+  .badge-cyan { background: rgba(78,255,212,0.1); color: var(--cyan); }
+  .badge-red { background: rgba(255,100,100,0.1); color: #FF7070; }
+
+  /* SIMULATOR */
+  .sim-wrap {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+    padding: 24px;
+  }
+  .sim-label { font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 10px; }
+  .sim-input {
+    width: 100%; padding: 14px 16px; border-radius: 10px;
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--font-h);
+    font-size: 24px; font-weight: 700; letter-spacing: -0.5px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .sim-input:focus { border-color: rgba(196,255,78,0.4); }
+  .sim-result-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .sim-result-row:last-child { border-bottom: none; }
+  .sim-result-row .key { color: var(--muted); }
+  .sim-result-row .val {
+    font-family: var(--font-h); font-weight: 600; font-size: 16px;
+  }
+  .sim-result-row.highlight .val { color: var(--lime); font-size: 22px; }
+
+  /* PRICING */
+  .pricing-section { background: var(--bg2); }
+  .pricing-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 2px; margin-top: 56px;
+    background: var(--border); border-radius: 20px; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .pricing-card {
+    background: var(--card); padding: 44px 36px;
+    position: relative;
+    transition: background 0.3s;
+  }
+  .pricing-card.featured { background: #111D0E; }
+  .pricing-card-badge {
+    display: inline-block;
+    background: var(--lime); color: #000;
+    font-size: 11px; font-weight: 700;
+    padding: 3px 10px; border-radius: 6px;
+    margin-bottom: 20px; text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .pricing-card-name {
+    font-family: var(--font-h); font-size: 18px; font-weight: 600;
+    margin-bottom: 8px; letter-spacing: -0.3px;
+  }
+  .pricing-card-desc { font-size: 14px; color: var(--muted); margin-bottom: 32px; line-height: 1.6; }
+  .pricing-card-price {
+    font-family: var(--font-h); font-size: 48px; font-weight: 700;
+    letter-spacing: -2px; margin-bottom: 4px;
+  }
+  .pricing-card-price span { font-size: 16px; font-weight: 400; color: var(--muted); }
+  .pricing-card-features { margin-top: 32px; display: flex; flex-direction: column; gap: 12px; }
+  .pricing-feature { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .pricing-feature-check { color: var(--lime); font-size: 14px; }
+  .pricing-cta {
+    margin-top: 36px; width: 100%; padding: 13px;
+    border-radius: 10px; font-family: var(--font-b); font-size: 15px;
+    font-weight: 600; cursor: pointer; transition: all 0.25s;
+  }
+  .pricing-cta.primary {
+    background: var(--lime); color: #000; border: none;
+  }
+  .pricing-cta.primary:hover { background: #d4ff60; }
+  .pricing-cta.secondary {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .pricing-cta.secondary:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.03); }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    overflow: hidden; padding: 28px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+  }
+  .marquee-track {
+    display: flex; gap: 48px;
+    animation: marquee 22s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-item {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 15px; font-weight: 500; color: var(--muted);
+    flex-shrink: 0;
+  }
+  .marquee-item span { font-size: 20px; }
+
+  /* TESTIMONIALS */
+  .testimonials-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 56px; }
+  .testimonial-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 28px;
+    transition: all 0.3s;
+  }
+  .testimonial-card:hover { border-color: rgba(196,255,78,0.15); transform: translateY(-4px); }
+  .testimonial-stars { color: var(--lime); font-size: 14px; margin-bottom: 14px; letter-spacing: 2px; }
+  .testimonial-text { font-size: 15px; line-height: 1.7; color: var(--muted); margin-bottom: 20px; font-style: italic; }
+  .testimonial-author { display: flex; align-items: center; gap: 12px; }
+  .testimonial-avatar {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(196,255,78,0.2), rgba(78,255,212,0.2));
+    border: 1px solid rgba(196,255,78,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .testimonial-name { font-size: 14px; font-weight: 600; }
+  .testimonial-role { font-size: 12px; color: var(--muted); }
+
+  /* CTA */
+  .cta-section {
+    text-align: center; padding: 120px 40px;
+    position: relative; overflow: hidden;
+  }
+  .cta-glow {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center 60%, rgba(196,255,78,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-section h2 {
+    font-family: var(--font-h);
+    font-size: clamp(36px, 5vw, 72px);
+    font-weight: 700; letter-spacing: -2px;
+    line-height: 1.05; margin-bottom: 24px;
+  }
+  .cta-section h2 em { font-style: normal; color: var(--lime); }
+  .cta-section p { font-size: 18px; color: var(--muted); margin-bottom: 40px; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 48px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--bg);
+  }
+  .footer-logo { font-family: var(--font-h); font-weight: 700; font-size: 20px; }
+  .footer-logo span { color: var(--lime); }
+  .footer-links { display: flex; gap: 28px; }
+  .footer-links a { font-size: 13px; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--text); }
+  .footer-copy { font-size: 13px; color: var(--muted); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.2s ease;
+  }
+  .modal-box {
+    background: var(--bg2);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    width: 100%; max-width: 480px;
+    padding: 40px;
+    animation: fadeUp 0.3s ease;
+  }
+  .modal-title {
+    font-family: var(--font-h);
+    font-size: 26px; font-weight: 700;
+    letter-spacing: -0.8px; margin-bottom: 8px;
+  }
+  .modal-sub { font-size: 15px; color: var(--muted); margin-bottom: 32px; }
+  .modal-tabs { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 28px; }
+  .modal-tab {
+    flex: 1; padding: 10px; background: transparent; border: none;
+    color: var(--muted); font-family: var(--font-b); font-size: 14px;
+    font-weight: 500; cursor: pointer; transition: all 0.2s;
+  }
+  .modal-tab.active { background: var(--lime); color: #000; font-weight: 700; }
+  .form-group { margin-bottom: 18px; }
+  .form-label { font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 7px; display: block; }
+  .form-input {
+    width: 100%; padding: 13px 16px; border-radius: 10px;
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--font-b); font-size: 15px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: rgba(196,255,78,0.4); }
+  .form-btn {
+    width: 100%; padding: 14px; border-radius: 10px;
+    background: var(--lime); color: #000; border: none;
+    font-family: var(--font-b); font-size: 16px; font-weight: 700;
+    cursor: pointer; transition: all 0.25s; margin-top: 8px;
+  }
+  .form-btn:hover { background: #d4ff60; }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: rgba(255,255,255,0.06); border: none;
+    color: var(--muted); width: 32px; height: 32px;
+    border-radius: 8px; cursor: pointer; font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+
+  /* TWEAKS PANEL */
+  .tweaks-panel {
+    position: fixed; bottom: 20px; right: 20px; z-index: 150;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px 22px;
+    width: 220px; display: none;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    animation: fadeUp 0.3s ease;
+  }
+  .tweaks-panel.visible { display: block; }
+  .tweaks-title { font-family: var(--font-h); font-size: 13px; font-weight: 700; margin-bottom: 16px; color: var(--lime); }
+  .tweak-row { margin-bottom: 14px; }
+  .tweak-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+  .tweak-select {
+    width: 100%; padding: 7px 10px; border-radius: 8px;
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); font-size: 13px; outline: none; cursor: pointer;
+  }
+  .tweak-toggle { display: flex; justify-content: space-between; align-items: center; }
+  .toggle-switch {
+    width: 36px; height: 20px; border-radius: 10px;
+    background: var(--border); position: relative; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .toggle-switch.on { background: var(--lime); }
+  .toggle-knob {
+    width: 14px; height: 14px; border-radius: 7px; background: #fff;
+    position: absolute; top: 3px; left: 3px;
+    transition: transform 0.2s;
+  }
+  .toggle-switch.on .toggle-knob { transform: translateX(16px); }
+
+  @media (max-width: 900px) {
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    section { padding: 70px 20px; }
+    .how-grid { grid-template-columns: 1fr; }
+    .features-split { grid-template-columns: 1fr; gap: 40px; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .dash-kpi-grid { grid-template-columns: 1fr 1fr; }
+    footer { flex-direction: column; gap: 24px; text-align: center; }
+    .sim-wrap { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accentColor": "cyan",
+  "animationsOn": true,
+  "language": "fr"
+}/*EDITMODE-END*/;
+
+const ACCENT_COLORS = {
+  lime: { main: '#C4FF4E', dim: '#9FD43A' },
+  cyan: { main: '#4EFFD4', dim: '#3ABFA0' },
+  gold: { main: '#FFD54E', dim: '#CCAA3A' },
+  violet: { main: '#B44EFF', dim: '#9040CC' },
+};
+
+// ─── DATA ───────────────────────────────────────────────────────────
+const transactions = [
+  { id:'FP-3841', name:'M. Kabila', emoji:'👨🏿', date:'Aujourd\'hui 14:32', amount:'85 000 FC', status:'paid' },
+  { id:'FP-3840', name:'Mme Nzuzi', emoji:'👩🏿', date:'Aujourd\'hui 11:05', amount:'42 000 FC', status:'progress' },
+  { id:'FP-3839', name:'M. Mutombo', emoji:'👨🏿‍💼', date:'Hier 18:20', amount:'128 000 FC', status:'paid' },
+  { id:'FP-3838', name:'Mme Lukusa', emoji:'👩🏿‍💼', date:'09 Avr · FP-3838', amount:'35 000 FC', status:'paid' },
+  { id:'FP-3837', name:'M. Tshiongo', emoji:'🧑🏿', date:'09 Avr', amount:'210 000 FC', status:'late' },
+  { id:'FP-3836', name:'Mme Kalala', emoji:'👩🏿‍🦱', date:'08 Avr', amount:'67 000 FC', status:'paid' },
+];
+
+const features_merchant = [
+  { icon:'⚡', title:'Paiement immédiat', desc:'Vous encaissez 100% du montant à la vente. B-Pay gère le recouvrement.' },
+  { icon:'🔗', title:'Intégration en 24h', desc:'Plugin WooCommerce, Shopify, QR code en boutique ou API REST pour vos devs.' },
+  { icon:'📊', title:'Dashboard en temps réel', desc:'Toutes vos transactions, votre chiffre d\'affaires et vos analytiques au même endroit.' },
+  { icon:'🛡️', title:'Paiements garantis', desc:'100% garantis contre les impayés. Zéro risque pour le marchand.' },
+];
+const features_client = [
+  { icon:'📱', title:'M-Pesa & Airtel Money', desc:'Payer en 3 fois avec votre mobile money préféré en moins de 10 secondes.' },
+  { icon:'🔒', title:'Données sécurisées', desc:'Chiffrement bout en bout. Données hébergées localement en RDC.' },
+  { icon:'🎯', title:'Score de confiance', desc:'Votre score s\'améliore à chaque remboursement. Accédez à plus d\'offres.' },
+  { icon:'🔔', title:'Rappels intelligents', desc:'Notifications avant chaque échéance pour ne jamais manquer un paiement.' },
+];
+
+// ─── COMPONENTS ─────────────────────────────────────────────────────
+
+function StatusBadge({ status }) {
+  const map = { paid: ['badge-green','Payé'], progress: ['badge-cyan','En cours'], late: ['badge-red','En retard'] };
+  const [cls, label] = map[status] || ['',''];
+  return <span className={`badge ${cls}`}>{label}</span>;
+}
+
+function Simulator() {
+  const [amount, setAmount] = useState('150000');
+  const num = parseInt(amount.replace(/\D/g,'')) || 0;
+  const commission = Math.round(num * 0.095);
+  const merchantReceives = num - commission;
+  const clientInstallment = Math.round((num * 1.04) / 3);
+
+  return (
+    <div className="sim-wrap">
+      <div>
+        <div className="sim-label">💰 Montant du panier (FC)</div>
+        <input
+          className="sim-input"
+          value={amount}
+          onChange={e => setAmount(e.target.value.replace(/\D/g,''))}
+          placeholder="150 000"
+        />
+        <div style={{fontSize:12, color:'var(--muted)', marginTop:8}}>
+          Entrez le montant de l'achat
+        </div>
+      </div>
+      <div>
+        <div className="sim-label">📈 Résultats de la simulation</div>
+        <div className="dash-card" style={{padding:0, margin:0}}>
+          {[
+            { key:'Panier total', val: num.toLocaleString('fr') + ' FC' },
+            { key:'Échéance client (×3)', val: clientInstallment.toLocaleString('fr') + ' FC / mois' },
+            { key:'Commission B-Pay (~9.5%)', val: commission.toLocaleString('fr') + ' FC' },
+            { key:'Vous recevez', val: merchantReceives.toLocaleString('fr') + ' FC', highlight: true },
+          ].map(r => (
+            <div className={`sim-result-row ${r.highlight ? 'highlight':''}`} key={r.key} style={{padding:'14px 20px'}}>
+              <span className="key">{r.key}</span>
+              <span className="val">{r.val}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MerchantDash() {
+  const [active, setActive] = useState('dashboard');
+  const tabs = [
+    { id:'dashboard', icon:'📊', label:'Dashboard' },
+    { id:'transactions', icon:'💳', label:'Transactions' },
+    { id:'simulator', icon:'🧮', label:'Simulateur' },
+    { id:'integrate', icon:'⚡', label:'Intégrer' },
+  ];
+  return (
+    <div style={{background:'var(--bg2)', borderRadius:16, border:'1px solid var(--border)', overflow:'hidden', minHeight:520}}>
+      <div style={{display:'flex', borderBottom:'1px solid var(--border)', overflowX:'auto'}}>
+        {tabs.map(t => (
+          <button key={t.id} onClick={() => setActive(t.id)}
+            style={{
+              flex:'1', padding:'14px 20px', background:active===t.id ? 'rgba(196,255,78,0.06)' : 'transparent',
+              border:'none', borderBottom: active===t.id ? '2px solid var(--lime)' : '2px solid transparent',
+              color: active===t.id ? 'var(--lime)' : 'var(--muted)',
+              fontFamily:'var(--font-b)', fontSize:14, fontWeight:600, cursor:'pointer',
+              display:'flex', alignItems:'center', justifyContent:'center', gap:6, whiteSpace:'nowrap',
+              transition:'all 0.2s'
+            }}>
+            {t.icon} {t.label}
+          </button>
+        ))}
+      </div>
+
+      {active === 'dashboard' && (
+        <div style={{padding:24}}>
+          <div style={{marginBottom:20, display:'flex', justifyContent:'space-between', alignItems:'center'}}>
+            <div>
+              <div style={{fontSize:18, fontFamily:'var(--font-h)', fontWeight:700}}>Bonjour, Jean-Marie 👋</div>
+              <div style={{fontSize:13, color:'var(--muted)'}}>Électronique Gombe · Kinshasa</div>
+            </div>
+            <div style={{display:'flex', gap:8}}>
+              <button style={{padding:'8px 16px', borderRadius:8, background:'rgba(196,255,78,0.1)', border:'1px solid rgba(196,255,78,0.2)', color:'var(--lime)', fontSize:13, fontWeight:600, cursor:'pointer'}}>🔗 Lien paiement</button>
+              <button style={{padding:'8px 16px', borderRadius:8, background:'transparent', border:'1px solid var(--border)', color:'var(--muted)', fontSize:13, cursor:'pointer'}}>📱 QR Code</button>
+            </div>
+          </div>
+          <div className="dash-kpi-grid">
+            {[
+              { label:'CA ce mois', val:'2,84M FC', delta:'↑ +18% vs dernier mois' },
+              { label:'Transactions', val:'47', delta:'↑ +12 nouvelles' },
+              { label:'Panier moyen', val:'60K FC', delta:'↑ +8%' },
+              { label:'Taux d\'acceptation', val:'92%', delta:'→ Stable' },
+            ].map(k => (
+              <div className="dash-kpi" key={k.label}>
+                <div className="dash-kpi-label">{k.label}</div>
+                <div className="dash-kpi-value">{k.val}</div>
+                <div className="dash-kpi-delta">{k.delta}</div>
+              </div>
+            ))}
+          </div>
+          <div className="dash-card">
+            <div className="dash-card-header">
+              <span className="dash-card-title">Dernières transactions</span>
+              <span style={{fontSize:13, color:'var(--lime)', cursor:'pointer'}} onClick={() => setActive('transactions')}>Voir tout →</span>
+            </div>
+            <table className="dash-table">
+              <thead><tr>
+                <th>Client</th><th>Référence</th><th>Montant</th><th>Statut</th>
+              </tr></thead>
+              <tbody>
+                {transactions.slice(0,4).map(t => (
+                  <tr key={t.id}>
+                    <td><div style={{fontWeight:500}}>{t.name}</div><div style={{fontSize:11,color:'var(--muted)'}}>{t.date}</div></td>
+                    <td style={{color:'var(--muted)',fontFamily:'monospace',fontSize:13}}>{t.id}</td>
+                    <td style={{fontFamily:'var(--font-h)',fontWeight:600}}>{t.amount}</td>
+                    <td><StatusBadge status={t.status}/></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {active === 'transactions' && (
+        <div style={{padding:24}}>
+          <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:16}}>
+            <div style={{fontFamily:'var(--font-h)', fontSize:16, fontWeight:600}}>Toutes les transactions</div>
+            <button style={{padding:'8px 16px', borderRadius:8, background:'rgba(196,255,78,0.1)', border:'1px solid rgba(196,255,78,0.2)', color:'var(--lime)', fontSize:13, fontWeight:600, cursor:'pointer'}}>📥 Export CSV</button>
+          </div>
+          <div className="dash-card">
+            <table className="dash-table">
+              <thead><tr>
+                <th>Client</th><th>Référence</th><th>Montant</th><th>Statut</th>
+              </tr></thead>
+              <tbody>
+                {transactions.map(t => (
+                  <tr key={t.id}>
+                    <td>
+                      <div style={{display:'flex',alignItems:'center',gap:10}}>
+                        <span style={{fontSize:20}}>{t.emoji}</span>
+                        <div><div style={{fontWeight:500}}>{t.name}</div><div style={{fontSize:11,color:'var(--muted)'}}>{t.date}</div></div>
+                      </div>
+                    </td>
+                    <td style={{color:'var(--muted)',fontFamily:'monospace',fontSize:13}}>{t.id}</td>
+                    <td style={{fontFamily:'var(--font-h)',fontWeight:600}}>{t.amount}</td>
+                    <td><StatusBadge status={t.status}/></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {active === 'simulator' && <Simulator />}
+
+      {active === 'integrate' && (
+        <div style={{padding:32, maxWidth:560, margin:'0 auto'}}>
+          <div style={{fontFamily:'var(--font-h)', fontSize:20, fontWeight:700, marginBottom:8}}>Intégrer B-Pay</div>
+          <div style={{fontSize:14, color:'var(--muted)', marginBottom:28}}>Notre équipe à Kinshasa vous configure en moins de 24h.</div>
+          <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:12, marginBottom:28}}>
+            {[{icon:'🛒',l:'WooCommerce',s:'Plugin officiel'},{icon:'🏪',l:'Shopify',s:'App Store'},{icon:'📱',l:'Boutique physique',s:'QR Code caisse'},{icon:'⚡',l:'API REST',s:'Pour développeurs'}].map(c => (
+              <div key={c.l} className="feature-item" style={{cursor:'pointer'}}>
+                <div className="feature-item-icon">{c.icon}</div>
+                <div><div style={{fontSize:14,fontWeight:600}}>{c.l}</div><div style={{fontSize:12,color:'var(--muted)'}}>{c.s}</div></div>
+              </div>
+            ))}
+          </div>
+          <div className="form-group"><label className="form-label">Nom complet</label><input className="form-input" placeholder="Jean-Marie Kabila"/></div>
+          <div className="form-group"><label className="form-label">Téléphone WhatsApp</label><input className="form-input" placeholder="+243 81 xxx xxxx"/></div>
+          <div className="form-group"><label className="form-label">Nom du commerce</label><input className="form-input" placeholder="Électronique Gombe"/></div>
+          <button className="form-btn">Envoyer ma demande →</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ClientApp() {
+  const [screen, setScreen] = useState('home');
+  const [payScreen, setPayScreen] = useState('choose');
+
+  const purchases = [
+    { merchant:'Électronique Gombe', item:'Téléviseur Samsung 55"', total:'285 000 FC', paid:1, installment:95000, next:'15 Mai' },
+    { merchant:'Mode & Style Kinshasa', item:'Tenue complète cérémonie', total:'75 000 FC', paid:2, installment:25000, next:'20 Mai' },
+  ];
+
+  return (
+    <div className="phone-frame">
+      <div className="phone-status">
+        <span className="phone-status-time">9:41</span>
+        <span className="phone-status-icons">📶 🔋</span>
+      </div>
+      <div className="phone-topbar">
+        <div className="phone-topbar-title">B·<span>Pay</span></div>
+        <div style={{display:'flex',gap:8}}>
+          <div style={{width:32,height:32,borderRadius:10,background:'rgba(196,255,78,0.1)',border:'1px solid rgba(196,255,78,0.15)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:15}}>🔔</div>
+          <div style={{width:32,height:32,borderRadius:10,background:'var(--card)',border:'1px solid var(--border)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:15}}>👤</div>
+        </div>
+      </div>
+
+      <div className="phone-body">
+        {screen === 'home' && (<>
+          <div className="phone-hero-card">
+            <div className="phone-hero-label">Prochaine échéance — dans 3 jours</div>
+            <div className="phone-hero-amount">25 000 FC</div>
+            <div className="phone-hero-sub">Électronique Gombe · Échéance 2/3</div>
+            <button onClick={() => setScreen('pay')} style={{marginTop:16,width:'100%',padding:'10px',borderRadius:10,background:'var(--lime)',border:'none',color:'#000',fontFamily:'var(--font-b)',fontSize:14,fontWeight:700,cursor:'pointer'}}>
+              Payer maintenant via M-Pesa
+            </button>
+          </div>
+
+          <div className="phone-quick-btns">
+            {[{icon:'💳',l:'Mes paiements',s:'2 en cours'},{icon:'📊',l:'Mon score',s:'Excellent'},
+              {icon:'🔍',l:'Explorer',s:'Marchands partners'},{icon:'📈',l:'Historique',s:'5 achats'}].map(b => (
+              <div key={b.l} className="phone-quick-btn" onClick={() => b.l==='Mes paiements' && setScreen('payments')}>
+                <div className="phone-quick-icon">{b.icon}</div>
+                <div className="phone-quick-label">{b.l}</div>
+                <div className="phone-quick-sub">{b.s}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="phone-section-title">Achats en cours</div>
+          {purchases.map((p,i) => (
+            <div key={i} className="phone-txn-item">
+              <div className="phone-txn-avatar">🛍️</div>
+              <div style={{flex:1}}>
+                <div className="phone-txn-name">{p.merchant}</div>
+                <div className="phone-txn-date">{p.item}</div>
+              </div>
+              <div className="phone-txn-right">
+                <div className="phone-txn-amount">{p.total}</div>
+                <div className="phone-txn-status status-progress">{p.paid}/3 payées</div>
+              </div>
+            </div>
+          ))}
+        </>)}
+
+        {screen === 'payments' && (<>
+          <div style={{padding:'16px 16px 8px',display:'flex',alignItems:'center',gap:10}}>
+            <button onClick={() => setScreen('home')} style={{background:'none',border:'none',color:'var(--lime)',fontSize:20,cursor:'pointer'}}>←</button>
+            <div style={{fontFamily:'var(--font-h)',fontWeight:700,fontSize:16}}>Mes paiements</div>
+          </div>
+          {purchases.map((p,i) => (
+            <div key={i} style={{margin:'0 16px 12px',background:'var(--card)',border:'1px solid var(--border)',borderRadius:16,padding:18}}>
+              <div style={{display:'flex',justifyContent:'space-between',marginBottom:12}}>
+                <div>
+                  <div style={{fontWeight:600,fontSize:14}}>{p.merchant}</div>
+                  <div style={{fontSize:12,color:'var(--muted)'}}>{p.item}</div>
+                </div>
+                <div style={{textAlign:'right'}}>
+                  <div style={{fontFamily:'var(--font-h)',fontWeight:700}}>{p.total}</div>
+                  <div style={{fontSize:12,color:'var(--lime)'}}>{p.paid}/3 payées</div>
+                </div>
+              </div>
+              <div style={{display:'flex',gap:6}}>
+                {[0,1,2].map(n => (
+                  <div key={n} style={{
+                    flex:1,padding:'8px 6px',borderRadius:8,textAlign:'center',fontSize:11,fontWeight:600,
+                    background: n < p.paid ? 'rgba(196,255,78,0.1)' : 'rgba(255,255,255,0.04)',
+                    border: n < p.paid ? '1px solid rgba(196,255,78,0.2)' : '1px solid var(--border)',
+                    color: n < p.paid ? 'var(--lime)' : 'var(--muted)',
+                  }}>
+                    {n < p.paid ? '✓' : n===p.paid ? p.next : '—'}
+                    <div style={{marginTop:2}}>{p.installment.toLocaleString('fr')} FC</div>
+                  </div>
+                ))}
+              </div>
+              {p.paid < 3 && (
+                <button onClick={() => setScreen('pay')} style={{marginTop:12,width:'100%',padding:'10px',borderRadius:10,background:'rgba(196,255,78,0.1)',border:'1px solid rgba(196,255,78,0.2)',color:'var(--lime)',fontSize:13,fontWeight:600,cursor:'pointer'}}>
+                  Payer l'échéance du {p.next}
+                </button>
+              )}
+            </div>
+          ))}
+        </>)}
+
+        {screen === 'pay' && (<>
+          <div style={{padding:'16px 16px 8px',display:'flex',alignItems:'center',gap:10}}>
+            <button onClick={() => setScreen('home')} style={{background:'none',border:'none',color:'var(--lime)',fontSize:20,cursor:'pointer'}}>←</button>
+            <div style={{fontFamily:'var(--font-h)',fontWeight:700,fontSize:16}}>Payer une échéance</div>
+          </div>
+          {payScreen === 'choose' && (<>
+            <div style={{padding:'0 16px',marginBottom:16}}>
+              <div style={{background:'var(--card)',border:'1px solid var(--border)',borderRadius:14,padding:16,marginBottom:16}}>
+                <div style={{fontSize:12,color:'var(--muted)',marginBottom:4}}>Montant à régler</div>
+                <div style={{fontFamily:'var(--font-h)',fontSize:28,fontWeight:700,color:'var(--lime)'}}>95 000 FC</div>
+                <div style={{fontSize:12,color:'var(--muted)'}}>Électronique Gombe · Échéance 2/3</div>
+              </div>
+              <div style={{fontSize:13,fontWeight:600,color:'var(--muted)',marginBottom:12}}>CHOISIR LE MODE DE PAIEMENT</div>
+              {[{icon:'📱',name:'M-Pesa (Vodacom)',sub:'Paiement instantané',active:true},{icon:'📡',name:'Airtel Money',sub:'Paiement instantané'},{icon:'💳',name:'Carte bancaire',sub:'Visa / Mastercard'}].map((m,i) => (
+                <div key={i} style={{
+                  display:'flex',alignItems:'center',gap:12,padding:'14px',borderRadius:12,marginBottom:8,cursor:'pointer',
+                  background: m.active ? 'rgba(196,255,78,0.06)' : 'var(--card)',
+                  border: m.active ? '1px solid rgba(196,255,78,0.25)' : '1px solid var(--border)',
+                }}>
+                  <span style={{fontSize:22}}>{m.icon}</span>
+                  <div style={{flex:1}}><div style={{fontSize:14,fontWeight:500}}>{m.name}</div><div style={{fontSize:11,color:'var(--muted)'}}>{m.sub}</div></div>
+                  {m.active && <span style={{color:'var(--lime)',fontSize:16}}>✓</span>}
+                </div>
+              ))}
+            </div>
+            <div style={{padding:'0 16px 24px'}}>
+              <button onClick={() => setPayScreen('confirm')} style={{width:'100%',padding:14,borderRadius:12,background:'var(--lime)',border:'none',color:'#000',fontFamily:'var(--font-b)',fontSize:15,fontWeight:700,cursor:'pointer'}}>
+                Confirmer le paiement — 95 000 FC
+              </button>
+            </div>
+          </>)}
+
+          {payScreen === 'confirm' && (
+            <div style={{padding:'0 16px 24px',textAlign:'center'}}>
+              <div style={{fontSize:64,margin:'32px 0 16px'}}>✅</div>
+              <div style={{fontFamily:'var(--font-h)',fontSize:22,fontWeight:700,marginBottom:8}}>Paiement réussi !</div>
+              <div style={{fontSize:14,color:'var(--muted)',marginBottom:32}}>95 000 FC débités via M-Pesa.<br/>Votre score B-Pay a augmenté !</div>
+              <div style={{background:'var(--card)',border:'1px solid var(--border)',borderRadius:14,padding:20,textAlign:'left',marginBottom:20}}>
+                <div style={{display:'flex',justifyContent:'space-between',marginBottom:10}}><span style={{fontSize:13,color:'var(--muted)'}}>Marchand</span><span style={{fontSize:13,fontWeight:600}}>Électronique Gombe</span></div>
+                <div style={{display:'flex',justifyContent:'space-between',marginBottom:10}}><span style={{fontSize:13,color:'var(--muted)'}}>Montant</span><span style={{fontSize:13,fontWeight:600,color:'var(--lime)'}}>95 000 FC</span></div>
+                <div style={{display:'flex',justifyContent:'space-between'}}><span style={{fontSize:13,color:'var(--muted)'}}>Échéance</span><span style={{fontSize:13,fontWeight:600}}>2/3 ✓</span></div>
+              </div>
+              <button onClick={() => { setScreen('home'); setPayScreen('choose'); }} style={{width:'100%',padding:13,borderRadius:12,background:'rgba(196,255,78,0.1)',border:'1px solid rgba(196,255,78,0.2)',color:'var(--lime)',fontSize:14,fontWeight:600,cursor:'pointer'}}>
+                Retour à l'accueil
+              </button>
+            </div>
+          )}
+        </>)}
+      </div>
+
+      <div className="phone-nav-bar">
+        {[{icon:'🏠',label:'Accueil',s:'home'},{icon:'💳',label:'Paiements',s:'payments'},{icon:'📱',label:'Scanner',s:'pay'},{icon:'👤',label:'Profil',s:'profile'}].map(n => (
+          <div key={n.s} className={`phone-nav-item ${screen===n.s?'active':''}`} onClick={() => setScreen(n.s)}>
+            <div className="phone-nav-icon">{n.icon}</div>
+            <div className="phone-nav-label">{n.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Modal({ onClose }) {
+  const [tab, setTab] = useState('merchant');
+  return (
+    <div className="modal-overlay" onClick={e => e.target===e.currentTarget && onClose()}>
+      <div className="modal-box" style={{position:'relative'}}>
+        <button className="modal-close" onClick={onClose}>✕</button>
+        <div className="modal-title">Commencer avec B-Pay</div>
+        <div className="modal-sub">Rejoignez des centaines de marchands et clients en RDC.</div>
+        <div className="modal-tabs">
+          <button className={`modal-tab ${tab==='merchant'?'active':''}`} onClick={()=>setTab('merchant')}>🏪 Marchand</button>
+          <button className={`modal-tab ${tab==='client'?'active':''}`} onClick={()=>setTab('client')}>👤 Client</button>
+        </div>
+        {tab === 'merchant' ? (
+          <>
+            <div className="form-group"><label className="form-label">Nom du commerce</label><input className="form-input" placeholder="ex: Électronique Gombe"/></div>
+            <div className="form-group"><label className="form-label">Votre nom</label><input className="form-input" placeholder="Jean-Marie Kabila"/></div>
+            <div className="form-group"><label className="form-label">Téléphone WhatsApp</label><input className="form-input" placeholder="+243 81 xxx xxxx"/></div>
+            <button className="form-btn">Créer mon compte marchand →</button>
+          </>
+        ) : (
+          <>
+            <div className="form-group"><label className="form-label">Prénom & Nom</label><input className="form-input" placeholder="Amara Diallo"/></div>
+            <div className="form-group"><label className="form-label">Numéro M-Pesa</label><input className="form-input" placeholder="+243 81 xxx xxxx"/></div>
+            <button className="form-btn">Créer mon compte client →</button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [demoTab, setDemoTab] = useState('client');
+  const [modal, setModal] = useState(false);
+  const [tweaks, setTweaks] = useState(false);
+  const [tweakVals, setTweakVals] = useState(TWEAK_DEFAULTS);
+
+  useEffect(() => {
+    // Apply accent color
+    const color = ACCENT_COLORS[tweakVals.accentColor] || ACCENT_COLORS.lime;
+    document.documentElement.style.setProperty('--lime', color.main);
+    document.documentElement.style.setProperty('--lime-dim', color.dim);
+  }, [tweakVals.accentColor]);
+
+  useEffect(() => {
+    window.addEventListener('message', e => {
+      if (e.data?.type === '__activate_edit_mode') setTweaks(true);
+      if (e.data?.type === '__deactivate_edit_mode') setTweaks(false);
+    });
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+  }, []);
+
+  const setTweak = (k, v) => {
+    const next = { ...tweakVals, [k]: v };
+    setTweakVals(next);
+    window.parent.postMessage({ type: '__edit_mode_set_keys', edits: next }, '*');
+  };
+
+  return (
+    <>
+      {modal && <Modal onClose={() => setModal(false)} />}
+
+      {/* TWEAKS */}
+      <div className={`tweaks-panel ${tweaks ? 'visible' : ''}`}>
+        <div className="tweaks-title">⚡ Tweaks</div>
+        <div className="tweak-row">
+          <div className="tweak-label">Couleur d'accent</div>
+          <select className="tweak-select" value={tweakVals.accentColor} onChange={e => setTweak('accentColor', e.target.value)}>
+            <option value="lime">Lime vert</option>
+            <option value="cyan">Cyan</option>
+            <option value="gold">Or</option>
+            <option value="violet">Violet</option>
+          </select>
+        </div>
+        <div className="tweak-row">
+          <div className="tweak-toggle">
+            <div className="tweak-label" style={{marginBottom:0}}>Animations</div>
+            <div className={`toggle-switch ${tweakVals.animationsOn ? 'on' : ''}`} onClick={() => setTweak('animationsOn', !tweakVals.animationsOn)}>
+              <div className="toggle-knob"/>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* NAV */}
+      <nav>
+        <div className="nav-logo">B·<span>Pay</span></div>
+        <ul className="nav-links">
+          <li><a href="#how">Comment ça marche</a></li>
+          <li><a href="#features">Fonctionnalités</a></li>
+          <li><a href="#demo">Demo</a></li>
+          <li><a href="#pricing">Tarifs</a></li>
+        </ul>
+        <div className="nav-cta">
+          <button className="btn-ghost" onClick={() => setModal(true)}>Connexion</button>
+          <button className="btn-lime" onClick={() => setModal(true)}>Démarrer →</button>
+        </div>
+      </nav>
+
+      {/* HERO */}
+      <div className="hero">
+        <div className="hero-glow"/>
+        <div className="hero-glow-2"/>
+        <div className="hero-badge fade-up">
+          <div className="hero-badge-dot"/>
+          🇨🇩 Lancé en RDC · Expansion Afrique Centrale 2026
+        </div>
+        <h1 className="fade-up-2">
+          Achetez maintenant.<br/>
+          Payez en <em>3 fois.</em><br/>
+          Sans stress.
+        </h1>
+        <p className="fade-up-3">
+          B-Pay est la solution de paiement fractionné née pour l'Afrique. M-Pesa, Airtel Money, carte bancaire — approuvé en moins de 10 secondes.
+        </p>
+        <div className="hero-actions fade-up-4">
+          <button className="btn-lime-lg" onClick={() => setModal(true)}>
+            Commencer gratuitement →
+          </button>
+          <button className="btn-outline-lg" onClick={() => document.getElementById('demo').scrollIntoView({behavior:'smooth'})}>
+            Voir la démo ↓
+          </button>
+        </div>
+      </div>
+
+      {/* STATS */}
+      <div className="stats-bar">
+        {[
+          { val:'100%', label:'Paiements garantis pour les marchands' },
+          { val:'+40%', label:'Augmentation du taux de conversion' },
+          { val:'< 10s', label:'Délai d\'approbation client' },
+          { val:'0 FC', label:'Abonnement mensuel' },
+          { val:'3×', label:'Paiement en 3 fois sans frais cachés' },
+        ].map(s => (
+          <div className="stat-item" key={s.val}>
+            <div className="stat-value">{s.val}</div>
+            <div className="stat-label">{s.label}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* HOW IT WORKS */}
+      <section id="how">
+        <div className="container">
+          <div className="section-tag">Comment ça marche</div>
+          <h2 className="section-h2">Simple pour tous.<br/>Instantané.</h2>
+          <p className="section-sub">Trois étapes, dix secondes. B-Pay s'occupe du reste.</p>
+          <div className="how-grid">
+            {[
+              { n:'01', icon:'🏪', title:'Le marchand intègre B-Pay', desc:'En boutique via QR code ou en ligne via plugin. Configuration complète en moins de 24h avec notre équipe à Kinshasa.' },
+              { n:'02', icon:'📱', title:'Le client choisit B-Pay', desc:'Il paie la 1ère des 3 échéances via M-Pesa, Airtel Money ou carte. Approbation instantanée, en moins de 10 secondes.' },
+              { n:'03', icon:'💰', title:'Le marchand encaisse tout', desc:'B-Pay verse le montant total immédiatement. Nous gérons le recouvrement des 2ème et 3ème échéances. Zéro risque.' },
+            ].map(c => (
+              <div className="how-card" key={c.n}>
+                <div className="how-num">{c.n}</div>
+                <div className="how-icon">{c.icon}</div>
+                <h3>{c.title}</h3>
+                <p>{c.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* MARQUEE */}
+      <div className="marquee-wrap">
+        <div className="marquee-track">
+          {[...Array(2)].map((_, ri) => (
+            [{icon:'📱',t:'M-Pesa'},{icon:'📡',t:'Airtel Money'},{icon:'🛒',t:'WooCommerce'},{icon:'🏪',t:'Shopify'},{icon:'🏦',t:'Rawbank'},{icon:'⚡',t:'API REST'},{icon:'🌍',t:'Afrique Centrale'},{icon:'🇨🇩',t:'Made in RDC'}].map((m,i) => (
+              <div className="marquee-item" key={`${ri}-${i}`}>
+                <span>{m.icon}</span> {m.t}
+                {i < 7 && <span style={{margin:'0 24px',opacity:0.2}}>·</span>}
+              </div>
+            ))
+          ))}
+        </div>
+      </div>
+
+      {/* FEATURES */}
+      <section id="features" className="features-section">
+        <div className="container">
+          <div className="section-tag">Fonctionnalités</div>
+          <h2 className="section-h2">Conçu pour vous.<br/>Les deux.</h2>
+          <div className="features-split">
+            <div>
+              <div className="feature-col-label"><span>🏪</span> Pour les marchands</div>
+              <div className="feature-list">
+                {features_merchant.map(f => (
+                  <div className="feature-item" key={f.title}>
+                    <div className="feature-item-icon">{f.icon}</div>
+                    <div><h4>{f.title}</h4><p>{f.desc}</p></div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div>
+              <div className="feature-col-label"><span>👤</span> Pour les clients</div>
+              <div className="feature-list">
+                {features_client.map(f => (
+                  <div className="feature-item" key={f.title}>
+                    <div className="feature-item-icon">{f.icon}</div>
+                    <div><h4>{f.title}</h4><p>{f.desc}</p></div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* DEMO */}
+      <section id="demo" className="demo-section">
+        <div className="container">
+          <div className="demo-header">
+            <div className="section-tag">Démo interactive</div>
+            <h2 className="section-h2">Essayez B-Pay.</h2>
+            <p className="section-sub" style={{margin:'0 auto'}}>Explorez le dashboard marchand ou l'app client. C'est la vraie interface.</p>
+            <div className="demo-toggle">
+              <button className={`toggle-btn ${demoTab==='client'?'active':''}`} onClick={() => setDemoTab('client')}>📱 App Client</button>
+              <button className={`toggle-btn ${demoTab==='merchant'?'active':''}`} onClick={() => setDemoTab('merchant')}>📊 Dashboard Marchand</button>
+            </div>
+          </div>
+
+          {demoTab === 'client' ? <ClientApp /> : <MerchantDash />}
+        </div>
+      </section>
+
+      {/* TESTIMONIALS */}
+      <section style={{background:'var(--bg2)'}}>
+        <div className="container">
+          <div className="section-tag">Témoignages</div>
+          <h2 className="section-h2">Ils nous font confiance.</h2>
+          <div className="testimonials-grid">
+            {[
+              { stars:'★★★★★', text:'"B-Pay a transformé mon commerce. Mes clients achètent des produits qu\'ils ne pouvaient pas se payer avant. Mon CA a augmenté de 40% en 2 mois."', name:'Jean-Marie K.', role:'Électronique Gombe, Kinshasa', emoji:'👨🏿‍💼' },
+              { stars:'★★★★★', text:'"Enfin une solution de paiement fractionné qui marche avec M-Pesa ! Simple, rapide, et le support répond toujours en lingala si besoin."', name:'Amara D.', role:'Cliente B-Pay, Kinshasa', emoji:'👩🏿' },
+              { stars:'★★★★★', text:'"L\'intégration sur notre boutique en ligne a pris moins de 4 heures. Les paiements sont garantis, on ne gère plus les impayés. C\'est révolutionnaire."', name:'Marie-Claire M.', role:'Mode & Style, Lubumbashi', emoji:'👩🏿‍💼' },
+            ].map(t => (
+              <div className="testimonial-card" key={t.name}>
+                <div className="testimonial-stars">{t.stars}</div>
+                <div className="testimonial-text">{t.text}</div>
+                <div className="testimonial-author">
+                  <div className="testimonial-avatar">{t.emoji}</div>
+                  <div>
+                    <div className="testimonial-name">{t.name}</div>
+                    <div className="testimonial-role">{t.role}</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* PRICING */}
+      <section id="pricing" className="pricing-section">
+        <div className="container">
+          <div className="section-tag">Tarification</div>
+          <h2 className="section-h2">Transparent.<br/>Sans surprise.</h2>
+          <p className="section-sub">Une seule commission par transaction. Aucun abonnement, aucun frais caché.</p>
+          <div className="pricing-grid">
+            {[
+              {
+                name:'Starter', desc:'Pour lancer votre commerce et tester B-Pay sans engagement.',
+                price:'0', unit:'/mois',
+                badge:null,
+                features:['Commission: 11% par transaction','Jusqu\'à 50 transactions/mois','QR Code caisse','Support WhatsApp'],
+                cta:'Démarrer gratuitement', ctaClass:'secondary'
+              },
+              {
+                name:'Business', desc:'Pour les commerces en croissance qui veulent plus de flexibilité.',
+                price:'9.5%', unit:'/transaction',
+                badge:'Le plus populaire',
+                features:['Commission réduite: 9.5%','Transactions illimitées','Plugin WooCommerce & Shopify','Dashboard temps réel','Support prioritaire Kinshasa'],
+                cta:'Choisir Business', ctaClass:'primary'
+              },
+              {
+                name:'Enterprise', desc:'Pour les grandes enseignes avec des besoins spécifiques.',
+                price:'Sur devis', unit:'',
+                badge:null,
+                features:['Commission négociée','API REST complète','Intégration sur mesure','Account manager dédié','SLA 99.9% garanti'],
+                cta:'Nous contacter', ctaClass:'secondary'
+              },
+            ].map(p => (
+              <div className={`pricing-card ${p.badge?'featured':''}`} key={p.name}>
+                {p.badge && <div className="pricing-card-badge">{p.badge}</div>}
+                <div className="pricing-card-name">{p.name}</div>
+                <div className="pricing-card-desc">{p.desc}</div>
+                <div className="pricing-card-price">{p.price}<span>{p.unit}</span></div>
+                <div className="pricing-card-features">
+                  {p.features.map(f => (
+                    <div className="pricing-feature" key={f}>
+                      <span className="pricing-feature-check">✓</span> {f}
+                    </div>
+                  ))}
+                </div>
+                <button className={`pricing-cta ${p.ctaClass}`} onClick={() => setModal(true)}>{p.cta}</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <div className="cta-section">
+        <div className="cta-glow"/>
+        <div className="section-tag">Prêt à commencer ?</div>
+        <h2>Rejoignez la révolution<br/>du paiement <em>fractionné</em>.</h2>
+        <p>Intégration en 24h. Paiements garantis. Zéro risque.</p>
+        <div className="hero-actions">
+          <button className="btn-lime-lg" onClick={() => setModal(true)}>
+            Créer mon compte gratuit →
+          </button>
+          <button className="btn-outline-lg">
+            Parler à un expert
+          </button>
+        </div>
+      </div>
+
+      {/* FOOTER */}
+      <footer>
+        <div className="footer-logo">B·<span>Pay</span></div>
+        <div className="footer-links">
+          <a href="#">À propos</a>
+          <a href="#">Confidentialité</a>
+          <a href="#">CGU</a>
+          <a href="#">Contact</a>
+        </div>
+        <div className="footer-copy">© 2026 B-Pay · Made with ♥ in Kinshasa 🇨🇩</div>
+      </footer>
+    </>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+
+<div id="root"></div>
+</body>
+</html>
